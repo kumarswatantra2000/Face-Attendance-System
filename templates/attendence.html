@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance - AI Attendance System</title>
+    <link rel="stylesheet" href="/static/design.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-user-clock"></i> AI Attendance
+        </div>
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'attendence' %}" class="active">Attendance</a></li>
+            <li><a href="{% url 'logout' %}" class="btn-logout">Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="attendance-container">
+        <div class="attendance-header">
+            <h1>Mark Your Attendance</h1>
+            <p>Use face recognition to check in and out</p>
+        </div>
+
+        <div class="attendance-status">
+            {% if today_attendance %}
+                <div class="status-info">
+                    <h3><i class="fas fa-check-circle"></i> You are checked in!</h3>
+                    <p>Check In: {{ today_attendance.check_in_time|time:"H:i:s" }}</p>
+                    {% if today_attendance.check_out_time %}
+                        <p>Check Out: {{ today_attendance.check_out_time|time:"H:i:s" }}</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="status-info pending">
+                    <h3><i class="fas fa-clock"></i> Not checked in yet</h3>
+                    <p>Check in to start your day</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="attendance-camera-section">
+            <div class="camera-box">
+                <video id="attendance-video" autoplay muted playsinline></video>
+                <canvas id="attendance-canvas" class="hidden"></canvas>
+            </div>
+            <div class="attendance-controls">
+                <button id="start-attendance-camera" class="btn-camera"><i class="fas fa-camera"></i> Start Camera</button>
+                <div class="action-buttons">
+                    <button id="checkin-btn" class="btn-checkin hidden" {% if today_attendance %}disabled{% endif %}><i class="fas fa-sign-in-alt"></i> Check In</button>
+                    <button id="checkout-btn" class="btn-checkout hidden" {% if not today_attendance or today_attendance.check_out_time %}disabled{% endif %}><i class="fas fa-sign-out-alt"></i> Check Out</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="attendance-message" class="message"></div>
+    </div>
+
+    {% csrf_token %}
+    <script src="/static/javas.js"></script>
+</body>
+</html>

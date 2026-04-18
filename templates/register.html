@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - AI Attendance System</title>
+    <link rel="stylesheet" href="/static/design.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <div class="logo">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <h2>Create Account</h2>
+                <p>Register for a new account</p>
+            </div>
+
+            <form id="register-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="reg-username"><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="reg-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="reg-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="reg-password" name="password" required>
+                </div>
+
+                <div class="face-capture-section-register">
+                    <h3><i class="fas fa-camera"></i> Capture Your Face</h3>
+                    <video id="video-register" autoplay muted playsinline></video>
+                    <canvas id="canvas-register" class="hidden"></canvas>
+                    <div class="face-controls">
+                        <button id="start-camera-register" class="btn-camera"><i class="fas fa-camera"></i> Start Camera</button>
+                        <button id="capture-face-register" class="btn-capture hidden"><i class="fas fa-camera-retro"></i> Capture Face</button>
+                    </div>
+                    <div id="captured-preview" class="hidden">
+                        <p>Face captured successfully!</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-auth">Register</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+            </div>
+            <div id="message" class="message"></div>
+        </div>
+    </div>
+
+    {% csrf_token %}
+    <script src="/static/javas.js"></script>
+</body>
+</html>

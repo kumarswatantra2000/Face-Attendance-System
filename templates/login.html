@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AI Attendance System</title>
+    <link rel="stylesheet" href="/static/design.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <div class="logo">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <h2>Welcome Back</h2>
+                <p>Sign in to your account</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="password">Password Login</button>
+                <button class="tab-btn" data-tab="face">Face Login</button>
+            </div>
+
+            <div class="tab-content" id="password-tab">
+                <form id="password-form">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user"></i> Username</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn-auth">Login with Password</button>
+                </form>
+            </div>
+
+            <div class="tab-content hidden" id="face-tab">
+                <div class="face-capture-section">
+                    <video id="video" autoplay muted playsinline></video>
+                    <canvas id="canvas" class="hidden"></canvas>
+                    <div class="face-controls">
+                        <button id="start-camera" class="btn-camera"><i class="fas fa-camera"></i> Start Camera</button>
+                        <button id="capture-face" class="btn-capture hidden"><i class="fas fa-check"></i> Login with Face</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="{% url 'register' %}">Sign Up</a></p>
+            </div>
+            <div id="message" class="message"></div>
+        </div>
+    </div>
+
+    {% csrf_token %}
+    <script src="/static/javas.js"></script>
+</body>
+</html>
