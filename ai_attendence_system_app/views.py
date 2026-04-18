@@ -5,13 +5,41 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
+from django.core.files.base import ContentFile
 import json
 import numpy as np
 import cv2
 import base64
+import binascii
+from uuid import uuid4
 from .models import UserProfile, Attendance
 from ai_module.recognition import FaceRecognizer
 from ai_module.face_encoing import FaceEncoder
+
+
+def build_face_image_file(face_data, username):
+    try:
+        _, encoded_image = face_data.split(',', 1)
+        image_bytes = base64.b64decode(encoded_image)
+        filename = f"{username}_{uuid4().hex[:12]}.jpg"
+        return ContentFile(image_bytes, name=filename)
+    except (ValueError, TypeError, binascii.Error):
+        return None
+
+
+def save_face_image_for_profile(profile, face_data, overwrite=False):
+    if profile is None or not face_data:
+        return False
+
+    if profile.face_image and not overwrite:
+        return False
+
+    face_image_file = build_face_image_file(face_data, profile.user.username)
+    if not face_image_file:
+        return False
+
+    profile.face_image.save(face_image_file.name, face_image_file, save=True)
+    return True
 
 def home(request):
     return render(request, 'home.html')
@@ -41,11 +69,15 @@ def register_user(request):
             encoding, message = recognizer.register_face(face_img)
             
             if encoding:
-                UserProfile.objects.create(
+                profile = UserProfile.objects.create(
                     user=user,
-                    face_encoding=json.dumps(encoding)
+                    face_encoding=json.dumps(encoding),
                 )
-                return JsonResponse({'success': True, 'message': 'Registration successful'})
+                save_face_image_for_profile(profile, face_data, overwrite=True)
+                response_data = {'success': True, 'message': 'Registration successful'}
+                if profile.face_image:
+                    response_data['face_image_url'] = profile.face_image.url
+                return JsonResponse(response_data)
             else:
                 user.delete()
                 return JsonResponse({'success': False, 'message': message})
@@ -84,6 +116,8 @@ def login_user(request):
             if user_id:
                 try:
                     user = User.objects.get(id=user_id)
+                    profile = UserProfile.objects.filter(user=user).first()
+                    save_face_image_for_profile(profile, face_data)
                     login(request, user)
                     return JsonResponse({'success': True, 'message': 'Login successful', 'redirect_url': '/dashboard/'})
                 except User.DoesNotExist:
@@ -112,11 +146,13 @@ def dashboard(request):
     total_users = User.objects.count()
     today_attendance = Attendance.objects.filter(date=timezone.now().date()).count()
     user_attendance = Attendance.objects.filter(user=request.user).order_by('-date')[:10]
+    user_profile = UserProfile.objects.filter(user=request.user).first()
     
     context = {
         'total_users': total_users,
         'today_attendance': today_attendance,
-        'user_attendance': user_attendance
+        'user_attendance': user_attendance,
+        'user_profile': user_profile,
     }
     return render(request, 'dashboard.html', context)
 
@@ -144,6 +180,8 @@ def attendance(request):
             user_id, message = recognizer.recognize_face(face_img, known_encodings)
             
             if user_id and user_id == request.user.id:
+                profile = UserProfile.objects.filter(user=request.user).first()
+                save_face_image_for_profile(profile, face_data)
                 today = timezone.now().date()
                 
                 if action == 'checkin':
