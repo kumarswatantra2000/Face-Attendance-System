@@ -26,6 +26,25 @@
             <p>Here's your attendance overview</p>
         </div>
 
+        <div class="dashboard-overview">
+            <div class="profile-card">
+                <div class="profile-image-wrap">
+                    {% if user_profile and user_profile.face_image %}
+                        <img src="{{ user_profile.face_image.url }}" alt="{{ user.username }} face image" class="profile-image">
+                    {% else %}
+                        <div class="profile-image profile-fallback">
+                            {{ user.username|first|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="profile-details">
+                    <h2>{{ user.username }}</h2>
+                    <p>{{ user.email|default:"No email added" }}</p>
+                    <span class="profile-label">Registered Face Image</span>
+                </div>
+            </div>
+        </div>
+
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-icon primary">
